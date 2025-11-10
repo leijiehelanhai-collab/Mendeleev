@@ -1,18 +1,16 @@
 // src/contexts/Web3Context.jsx
-// (已恢复：移除了“网络切换”功能)
+// (已升级：添加了“自制 i18n” 状态)
 
 import { createContext, useState, useContext, useEffect } from 'react';
 import { ethers } from 'ethers';
 import { DAPP_CONTRACT_ADDRESS, DAPP_CONTRACT_ABI, TOKEN_CONTRACT_ADDRESS, TOKEN_CONTRACT_ABI } from '../constants';
-
-// (已移除) TARGET_NETWORK 常量
 
 // 1. 创建 Context
 const Web3Context = createContext(null);
 
 // 2. 创建 Provider
 export const Web3Provider = ({ children }) => {
-  // --- 状态变量 ---
+  // --- (Web3 状态 - 保持不变) ---
   const [provider, setProvider] = useState(null);
   const [signer, setSigner] = useState(null);
   const [userAddress, setUserAddress] = useState(null);
@@ -21,15 +19,27 @@ export const Web3Provider = ({ children }) => {
   const [isActivated, setIsActivated] = useState(false);
   const [isLoadingStatus, setIsLoadingStatus] = useState(true);
 
-  // (已移除) "network" 和 "isCorrectNetwork" 状态
+  // --- (这是修复 1) ---
+  // 添加“语言”状态
+  // (自动检测浏览器语言，如果是中文，则用'zh-CN'，否则用 'en')
+  // const defaultLang = navigator.language.startsWith('zh') ? 'zh-CN' : 'en';
+  const [lang, setLang] = useState('en');
+  // const [lang, setLang] = useState(defaultLang);
+  
+  // 添加“切换语言”函数
+  const toggleLanguage = () => {
+    const newLang = lang === 'zh-CN' ? 'en' : 'zh-CN';
+    setLang(newLang);
+  };
+  // --- (修复结束) ---
 
-  // --- 核心函数 1: 连接钱包 (已恢复) ---
+
+  // --- 核心函数 1: 连接钱包 (保持不变) ---
   const connectWallet = async () => {
     if (typeof window.ethereum === 'undefined') {
       alert("请安装 MetaMask!");
       return;
     }
-    
     try {
       const web3Provider = new ethers.BrowserProvider(window.ethereum);
       setProvider(web3Provider);
@@ -40,7 +50,6 @@ export const Web3Provider = ({ children }) => {
       const address = await web3Signer.getAddress();
       setUserAddress(address);
       
-      // (已恢复) 连接时立即创建合约实例
       const dappContractInstance = new ethers.Contract(DAPP_CONTRACT_ADDRESS, DAPP_CONTRACT_ABI, web3Signer);
       setDappContract(dappContractInstance);
       
@@ -53,9 +62,7 @@ export const Web3Provider = ({ children }) => {
     }
   };
 
-  // (已移除) "switchNetwork" 函数
-
-  // --- 核心函数 2: 断开连接 (已恢复) ---
+  // --- 核心函数 2: 断开连接 (保持不变) ---
   const disconnectWallet = () => {
     console.log("正在断开钱包...");
     setProvider(null);
@@ -65,9 +72,8 @@ export const Web3Provider = ({ children }) => {
     setTokenContract(null);
   };
 
-  // --- 核心函数 3: 检查激活状态 (已恢复) ---
+  // --- 核心函数 3: 检查激活状态 (保持不变) ---
   const checkActivationStatus = async () => {
-    // (已恢复) 移除了 "isCorrectNetwork" 检查
     if (dappContract && userAddress) { 
       try {
         setIsLoadingStatus(true); 
@@ -87,18 +93,16 @@ export const Web3Provider = ({ children }) => {
     }
   };
   
-  // (已移除) "chainChanged" 监听
-
-  // (已移除) 依赖 "isCorrectNetwork" 的 useEffect
-
-  // --- 自动化: 检查激活状态 (已恢复) ---
+  // --- 自动化: 检查激活状态 (保持不变) ---
   useEffect(() => {
     checkActivationStatus();
-  }, [dappContract, userAddress]); // (已恢复) 移除了 "isCorrectNetwork"
+  }, [dappContract, userAddress]); 
 
 
-  // --- 封装"公文包" (已恢复) ---
+  // --- (这是修复 2) ---
+  // --- 封装"公文包" (添加 lang 和 toggleLanguage) ---
   const value = {
+    // (Web3)
     provider,
     signer,
     userAddress,
@@ -106,12 +110,13 @@ export const Web3Provider = ({ children }) => {
     tokenContract,
     isActivated,
     isLoadingStatus, 
-    // (已移除) network, isCorrectNetwork
-    
     connectWallet,
     disconnectWallet, 
-    checkActivationStatus
-    // (已移除) switchNetwork
+    checkActivationStatus,
+    
+    // (新) 把“语言”添加到公文包
+    lang,
+    toggleLanguage
   };
 
   return (
@@ -121,7 +126,7 @@ export const Web3Provider = ({ children }) => {
   );
 };
 
-// 3. 创建"钩子" (这个必须在，修复了你之前的 bug)
+// 3. 创建"钩子" (保持不变)
 export const useWeb3 = () => {
   const context = useContext(Web3Context);
   if (context === undefined) {

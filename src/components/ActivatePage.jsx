@@ -3,10 +3,11 @@ import { useState, useEffect } from 'react';
 import { useWeb3 } from '../contexts/Web3Context';
 import { ethers } from 'ethers';
 import { ACTIVATION_FEE_ETH } from '../constants';
+import { getTranslations } from '../translations'; 
 
 export default function ActivatePage() {
-  // (注意: dappContract 只有在签名后才可用)
-  const { dappContract, checkActivationStatus } = useWeb3();
+  const { dappContract, checkActivationStatus, lang } = useWeb3(); 
+  const t = getTranslations(lang); 
   const [referrer, setReferrer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -19,12 +20,11 @@ export default function ActivatePage() {
   }, []);
 
   const handleActivate = async () => {
-    // (关键) 必须检查 dappContract (可写) 是否存在
-    if (!dappContract) { 
+    if (!dappContract) {
       alert("请先连接钱包 (Signer 未找到)");
       return;
     }
-    if (!ethers.isAddress(referrer)) { 
+    if (!ethers.isAddress(referrer)) {
       alert("请输入一个有效的推荐人地址");
       return;
     }
@@ -35,12 +35,11 @@ export default function ActivatePage() {
       const tx = await dappContract.activateMining(referrer, { value: fee });
       await tx.wait();
       
-      alert("激活成功！");
+      alert(t('activate.alert.success')); 
       checkActivationStatus(); 
-
     } catch (error) {
       console.error("激活失败:", error);
-      alert("激活失败，请查看控制台");
+      alert(t('activate.alert.fail')); 
     } finally {
       setIsLoading(false);
     }
@@ -48,21 +47,22 @@ export default function ActivatePage() {
 
   return (
     <div className="text-center p-8 md:p-12 bg-slate-800/50 backdrop-blur-md border border-cyan-500/30 rounded-lg shadow-xl shadow-cyan-500/10 max-w-lg mx-auto">
-      <h2 className="text-3xl font-bold mb-4 text-cyan-400">激活你的矿机</h2>
+      <h2 className="text-3xl font-bold mb-4 text-cyan-400">{t('activate.title')}</h2>
       
-      {/* (已修复) 硬编码为 tBNB */}
-      <p className="text-gray-300 mb-6">激活需要 {ACTIVATION_FEE_ETH} tBNB (不含 Gas)。</p>
+      <p className="text-gray-300 mb-6">
+        {t('activate.fee', { fee: ACTIVATION_FEE_ETH })}
+      </p>
       
       <div className="mb-4">
         <label htmlFor="referrer" className="block text-left text-sm font-medium text-gray-300 mb-2">
-          推荐人地址
+          {t('activate.referrer')}
         </label>
         <input
           type="text"
           id="referrer"
           value={referrer}
           onChange={(e) => setReferrer(e.target.value)}
-          placeholder="0x... (如果合约允许，可填 0x0)"
+          placeholder={t('activate.placeholder')}
           className="w-full bg-slate-900/70 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
         />
       </div>
@@ -76,7 +76,9 @@ export default function ActivatePage() {
             : 'bg-cyan-500 hover:bg-cyan-600 text-white'
           }`}
       >
-        {isLoading ? "激活中..." : `支付 ${ACTIVATION_FEE_ETH} tBNB 激活`}
+        {isLoading 
+          ? t('activate.activating') 
+          : t('activate.button', { fee: ACTIVATION_FEE_ETH })}
       </button>
     </div>
   );

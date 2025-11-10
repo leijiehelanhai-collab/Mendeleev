@@ -1,11 +1,9 @@
 // src/components/DashboardPage.jsx
-// (已恢复：纯中文 + 终极 RPC 修复 + V3 布局)
-
 import { useState, useEffect } from 'react';
 import { useWeb3 } from '../contexts/Web3Context';
 import { ethers } from 'ethers';
 import { FaUsers, FaBolt, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
-// (新) 导入常量，以便创建“只读”合约
+import { getTranslations } from '../translations'; 
 import { DAPP_CONTRACT_ADDRESS, DAPP_CONTRACT_ABI, TOKEN_CONTRACT_ADDRESS, TOKEN_CONTRACT_ABI } from '../constants'; 
 
 // 辅助函数
@@ -17,9 +15,9 @@ const formatPower = (amount) => {
   if (!amount) return "0";
   return amount.toString();
 };
-const glassCardStyle = "bg-slate-800/50 backdrop-blur-md border border-cyan-500/30 rounded-lg shadow-xl shadow-cyan-500/10 p-6";
+const glassCardStyle = "bg-slate-800/50 backdrop-blur-md border rounded-lg shadow-xl shadow-cyan-500/10 p-6";
 
-// 辅助组件: 顶部数据的小方框
+// 辅助组件: StatsBox
 const StatsBox = ({ icon: Icon, label, value }) => (
   <div className={glassCardStyle}>
     <div className="flex items-center gap-4">
@@ -34,30 +32,33 @@ const StatsBox = ({ icon: Icon, label, value }) => (
 
 // 辅助组件: 挖矿规则面板
 const MiningRulesPanel = () => {
+  const { lang } = useWeb3(); // 1. 获取 lang
+  const t = getTranslations(lang);
+  // (规则是硬编码的中文)
   return (
     <div className={glassCardStyle}>
-      <h3 className="text-xl font-bold mb-4">挖矿规则</h3>
+      {/* 3. 替换硬编码的中文 */}
+      <h3 className="text-xl font-bold mb-4">{t('dashboard.rules.title')}</h3>
       <ul className="space-y-3 text-gray-300 list-decimal list-outside ml-5">
-        <li>每个用户线性产出，无时无刻都可以领取收益。</li>
-        <li>每个用户需要 0.01 tBNB 才能激活矿机。</li>
-        <li>
-          邀请收益为：邀请一个直接下级返 0.004 tBNB 并增加 1 个算力；
-          邀请一个间接下级返 0.002 tBNB。
-        </li>
-        <li>邀请收益由合约自动执行并即时到账，无需审核。</li>
-        <li>此挖矿系统目前仅支持 BNB 测试网，主网待开发。</li>
+        <li>{t('dashboard.rules.li1')}</li>
+        <li>{t('dashboard.rules.li2')}</li>
+        <li>{t('dashboard.rules.li3')}</li>
+        <li>{t('dashboard.rules.li4')}</li>
+        <li>{t('dashboard.rules.li5')}</li>
       </ul>
     </div>
   );
 };
 
-// 辅助组件: 挖矿面板 (包含“我的挖矿”)
+// 辅助组件: 挖矿面板
 const MiningPanel = ({ pendingMmt, onClaim, isLoadingClaim }) => {
+  const { lang } = useWeb3(); 
+  const t = getTranslations(lang); 
   return (
     <div className={glassCardStyle}>
-      <h3 className="text-xl font-bold mb-4">我的挖矿</h3>
+      <h3 className="text-xl font-bold mb-4">{t('dashboard.my_mining')}</h3>
       <div className="flex flex-col justify-between items-center bg-slate-900/70 p-4 rounded-lg mb-4 h-48">
-        <div className="text-sm text-gray-400">待领取收益</div>
+        <div className="text-sm text-gray-400">{t('dashboard.pending_rewards')}</div>
         <div className="text-4xl font-bold text-cyan-300 my-4">
           {parseFloat(pendingMmt).toFixed(6)} MMT
         </div>
@@ -70,19 +71,18 @@ const MiningPanel = ({ pendingMmt, onClaim, isLoadingClaim }) => {
               : 'bg-cyan-500 hover:bg-cyan-600 text-white'
             }`}
         >
-          {isLoadingClaim ? "领取中..." : "全部领取"}
+          {isLoadingClaim ? t('dashboard.claiming') : t('dashboard.claim_button')}
         </button>
       </div>
     </div>
   );
 };
 
-
 // --- 主组件 ---
 export default function DashboardPage() {
-  const { userAddress, dappContract, provider, tokenContract } = useWeb3();
+  const { userAddress, dappContract, provider, tokenContract, lang } = useWeb3(); 
+  const t = getTranslations(lang); 
   
-  // (已修复) 状态定义 (包含初始值以防止 NaN)
   const [globalStats, setGlobalStats] = useState({
     totalMiners: "0",
     totalMiningPower: "0",
@@ -97,7 +97,6 @@ export default function DashboardPage() {
   const [isLoadingClaim, setIsLoadingClaim] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
-  // 函数: 获取数据 (使用只读 Provider)
   const fetchData = async () => {
     if (!provider) return; 
     setIsLoadingData(true);
@@ -143,28 +142,25 @@ export default function DashboardPage() {
     }
   };
   
-  // 函数: 领取收益 (使用可写 Contract)
   const handleClaim = async () => {
     if (!dappContract) {
-      alert("请先连接钱包以领取收益！");
+      alert(t('dashboard.alert.connect_wallet_claim')); 
       return;
     }
-    
     setIsLoadingClaim(true);
     try {
       const tx = await dappContract.claimMiningRewards(); 
       await tx.wait(); 
-      alert("领取成功!");
+      alert(t('dashboard.alert.claim_success'));
       fetchData(); 
     } catch (error) {
       console.error("领取失败:", error);
-      alert("领取失败，可能你暂时没有可领取的收益。");
+      alert(t('dashboard.alert.claim_fail'));
     } finally {
       setIsLoadingClaim(false);
     }
   };
   
-  // 自动化
   useEffect(() => {
     fetchData(); 
     const interval = setInterval(fetchData, 30000); 
@@ -175,80 +171,50 @@ export default function DashboardPage() {
   
   const copyToClipboard = () => {
     if (!userAddress) {
-      alert("请先连接钱包");
+      alert(t('dashboard.alert.connect_wallet_referral')); 
       return;
     }
     navigator.clipboard.writeText(referralLink);
-    alert("推荐链接已复制到剪贴板！");
+    alert(t('dashboard.alert.copy_success'));
   };
 
-  // 加载中的 UI
   if (isLoadingData && globalStats.totalMiners === "0") {
-    return <div className="text-center text-cyan-400">正在加载DApp数据...</div>;
+    return <div className="text-center text-cyan-400">{t('dashboard.loading')}</div>;
   }
 
-  // --- (V3 布局) ---
   return (
     <div className="flex flex-col gap-6">
-      
-      {/* 1. 顶部全局数据 */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatsBox 
-          icon={FaUsers} 
-          label="全网矿工总数" 
-          value={globalStats.totalMiners} 
-        />
-        <StatsBox 
-          icon={FaBolt} 
-          label="全网总算力" 
-          value={globalStats.totalMiningPower} 
-        />
-        <StatsBox 
-          icon={FaCoins} 
-          label="MMT 总产出" 
-          value={parseFloat(globalStats.totalMmtSupply).toFixed(2)} 
-        />
-        <StatsBox 
-          icon={FaMoneyBillWave} 
-          label="挖矿费用" 
-          value="0.01 tBNB" 
-        />
+        <StatsBox icon={FaUsers} label={t('dashboard.global_miners')} value={globalStats.totalMiners} />
+        <StatsBox icon={FaBolt} label={t('dashboard.global_power')} value={globalStats.totalMiningPower} />
+        <StatsBox icon={FaCoins} label={t('dashboard.global_supply')} value={parseFloat(globalStats.totalMmtSupply).toFixed(2)} />
+        <StatsBox icon={FaMoneyBillWave} label={t('dashboard.mining_fee')} value="0.01 tBNB" />
       </div>
-      
-      {/* 2. 中间主面板 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <MiningPanel 
-          pendingMmt={userStats.myPendingMmt}
-          onClaim={handleClaim}
-          isLoadingClaim={isLoadingClaim}
-        />
+        <MiningPanel pendingMmt={userStats.myPendingMmt} onClaim={handleClaim} isLoadingClaim={isLoadingClaim} />
         <MiningRulesPanel />
       </div>
-
-      {/* 3. 底部数据 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
         <div className={glassCardStyle}>
-          <h3 className="text-xl font-bold mb-4">我的数据</h3>
+          <h3 className="text-xl font-bold mb-4">{t('dashboard.my_data')}</h3>
           <div className="space-y-3">
             <div className="flex justify-between">
-              <span className="text-gray-400">我的算力:</span>
+              <span className="text-gray-400">{t('dashboard.my_power')}</span>
               <span className="font-bold">{userStats.myMiningPower}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">L1 推荐:</span>
-              <span className="font-bold">{userStats.myL1Referrals} 人</span>
+              <span className="text-gray-400">{t('dashboard.l1_referrals')}</span>
+              <span className="font-bold">{userStats.myL1Referrals} {t('dashboard.people_unit')}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">L2 推荐:</span>
-              <span className="font-bold">{userStats.myL2Referrals} 人</span>
+              <span className="text-gray-400">{t('dashboard.l2_referrals')}</span>
+              <span className="font-bold">{userStats.myL2Referrals} {t('dashboard.people_unit')}</span>
             </div>
           </div>
         </div>
-        
         <div className={glassCardStyle}>
            <label htmlFor="referral" className="block text-xl font-bold mb-4">
-             我的推荐链接 (分享给朋友):
+             {t('dashboard.my_referral_link_sm')}
            </label>
            <div className="flex space-x-2">
               <input
@@ -256,7 +222,7 @@ export default function DashboardPage() {
                 type="text"
                 readOnly
                 value={referralLink}
-                placeholder={!userAddress ? "请先连接钱包" : ""}
+                placeholder={!userAddress ? t('dashboard.alert.connect_wallet_referral') : ""}
                 className="w-full bg-slate-900/70 border border-slate-700 rounded-lg px-3 py-2 text-gray-300 text-sm"
                 onClick={(e) => e.target.select()}
               />
@@ -264,12 +230,11 @@ export default function DashboardPage() {
                 onClick={copyToClipboard}
                 className="bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-cyan-600"
               >
-                复制
+                {t('dashboard.copy')}
               </button>
            </div>
         </div>
       </div>
-
     </div>
   );
 }

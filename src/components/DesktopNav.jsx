@@ -1,7 +1,12 @@
 // src/components/DesktopNav.jsx
 import { NavLink } from 'react-router-dom';
+import { useWeb3 } from '../contexts/Web3Context'; 
+import { getTranslations } from '../translations'; 
 
 export default function DesktopNav() {
+  const { lang } = useWeb3(); 
+  const t = getTranslations(lang); 
+
   const navLinkStyle = ({ isActive }) =>
     `py-2 px-3 transition-colors ${
       isActive
@@ -11,20 +16,18 @@ export default function DesktopNav() {
   
   return (
     <nav className="hidden md:flex justify-center items-center my-6">
-      {/* (新) 增加一个链接, 总共 4 个 */}
       <div className="flex gap-8 font-medium">
         <NavLink to="/" className={navLinkStyle}>
-          挖矿
+          {t('nav.mining')}
         </NavLink>
         <NavLink to="/swap" className={navLinkStyle}>
-          交换
+          {t('nav.swap')}
         </NavLink>
-        {/* --- (这是修复) --- */}
         <NavLink to="/nodes" className={navLinkStyle}>
-          节点
+          {t('nav.nodes')}
         </NavLink>
         <NavLink to="/whitepaper" className={navLinkStyle}>
-          白皮书
+          {t('nav.whitepaper')}
         </NavLink>
       </div>
     </nav>

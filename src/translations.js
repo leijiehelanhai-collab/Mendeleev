@@ -1,11 +1,18 @@
 // src/translations.js
-// 这是我们“自制”的、超轻量级的翻译字典
+// 我们的“终极”、“无库”翻译字典
 
-export const translations = {
-  // ------------------
-  // 中文 (zh)
-  // ------------------
-  zh: {
+// 这是一个“助手”函数，用于处理 {{fee}} 这样的变量
+// 它会把 "激活需要 {{fee}} tBNB" 变成 "激活需要 0.01 tBNB"
+const interpolate = (str, values) => {
+  if (!str) return "";
+  return str.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key) => {
+    return values[key] !== undefined ? values[key] : match;
+  });
+};
+
+const translations = {
+  // --- 简体中文 ---
+  'zh-CN': {
     header: {
       connectWallet: "连接钱包",
       disconnect: "点击以断开连接",
@@ -15,6 +22,7 @@ export const translations = {
     nav: {
       mining: "挖矿",
       swap: "交换",
+      nodes: "节点",
       whitepaper: "白皮书",
       docs: "文档"
     },
@@ -41,6 +49,7 @@ export const translations = {
       global_miners: "全网矿工总数",
       global_power: "全网总算力",
       global_supply: "MMT 总产出",
+      mining_fee: "挖矿费用",
       my_mining: "我的挖矿",
       pending_rewards: "待领取收益",
       claim_button: "全部领取",
@@ -49,14 +58,73 @@ export const translations = {
       my_power: "我的算力:",
       l1_referrals: "L1 推荐:",
       l2_referrals: "L2 推荐:",
+      people_unit: "人",
       my_referral_link: "我的推荐链接 (分享给朋友):",
+      my_referral_link_sm: "我的推荐链接",
       copy: "复制",
       loading: "正在加载DApp数据...",
       alert: {
         claim_success: "领取成功!",
         claim_fail: "领取失败，可能你暂时没有可领取的收益。",
-        copy_success: "推荐链接已复制到剪贴板！"
+        copy_success: "推荐链接已复制到剪贴板！",
+        connect_wallet_claim: "请先连接钱包以领取收益！",
+        connect_wallet_referral: "请先连接钱包",
+        fetch_team_fail: "获取团队数据失败"
+      },
+
+      rules: {
+        title: "挖矿规则",
+        li1: "每个用户线性产出，无时无刻都可以领取收益。",
+        li2: "每个用户需要 0.01 tBNB 才能激活矿机。",
+        li3: "邀请收益为：邀请一个直接下级返 0.004 tBNB 并增加 1 个算力；邀请一个间接下级返 0.002 tBNB。",
+        li4: "邀请收益由合约自动执行并即时到账，无需审核。",
+        li5: "此挖矿系统目前仅支持 BNB 测试网，主网待开发。"
       }
+    },
+    
+    nodes: {
+      title_buy: "节点购买",
+      title_reward: "团队奖励",
+      buy_button: "购买节点 (暂未开放)",
+      connect_wallet_button: "请连接钱包",
+      team_button: "查看我的团队",
+      team_modal_title: "团队人数汇总",
+      team_loading: "正在加载...",
+      team_l1: "直接下级 (L1) 人数:",
+      team_l2: "间接下级 (L2) 人数:",
+      team_total: "团队总人数 (L1+L2):",
+      n1_title: "普通节点",
+      n1_b1: "参与DAO治理决策的投票权",
+      n1_b2: "获得生态链游Bit Town的初级身份",
+      n1_b3: "10%交易手续费分红",
+      n1_b4: "1π天使-I NFT",
+      n2_title: "中级节点",
+      n2_b1: "参与DAO治理决策的投票权",
+      n2_b2: "获得生态链游Bit Town的高级身份",
+      n2_b3: "20%交易手续费分红",
+      n2_b4: "1π天使-II NFT",
+      n3_title: "高级节点",
+      n3_b1: "参与DAO治理决策的投票权",
+      n3_b2: "获得生态链游Bit Town的高级身份",
+      n3_b3: "30%交易手续费分红",
+      n3_b4: "1個π天使-II NFT & 1個π天使-III NFT",
+      n4_title: "创世节点",
+      n4_b1: "参与DAO治理决策的投票权",
+      n4_b2: "获得生态链游Bit Town的高级身份",
+      n4_b3: "50%交易手续费分红",
+      n4_b4: "1個π天使-II NFT & 1個π天使-III NFT",
+      r1_title: "普通节点奖励",
+      r1_req: "团队人数满 100 人",
+      r1_desc: "系统自动赠送 1 个“普通节点”",
+      r2_title: "中级节点奖励",
+      r2_req: "团队人数满 500 人",
+      r2_desc: "系统自动赠送 1 个“中级节点”",
+      r3_title: "高级节点奖励",
+      r3_req: "团队人数满 1200 人",
+      r3_desc: "系统自动赠送 1 个“高级节点”",
+      r4_title: "创世节点奖励",
+      r4_req: "团队人数满 2400 人",
+      r4_desc: "系统自动赠送 1 个“创世节点”"
     },
     swap: {
       title: "代币兑换",
@@ -88,10 +156,8 @@ export const translations = {
     }
   },
 
-  // ------------------
-  // 英文 (en)
-  // ------------------
-  en: {
+  // --- 英文 ---
+  'en': {
     header: {
       connectWallet: "Connect Wallet",
       disconnect: "Click to disconnect",
@@ -101,6 +167,7 @@ export const translations = {
     nav: {
       mining: "Mining",
       swap: "Swap",
+      nodes: "Nodes",
       whitepaper: "Whitepaper",
       docs: "Docs"
     },
@@ -113,11 +180,10 @@ export const translations = {
     },
     activate: {
       title: "Activate Your Miner",
-      // (注意：我们不支持 {{fee}} 变量了，保持简单)
-      fee: "Activation costs 0.01 tBNB (plus gas).",
+      fee: "Activation costs {{fee}} tBNB (plus gas).",
       referrer: "Referrer Address",
       placeholder: "0x... (or 0x0 if allowed by contract)",
-      button: "Pay 0.01 tBNB to Activate",
+      button: "Pay {{fee}} tBNB to Activate",
       activating: "Activating...",
       alert: {
         success: "Activation Successful!",
@@ -128,6 +194,7 @@ export const translations = {
       global_miners: "Total Miners",
       global_power: "Total Mining Power",
       global_supply: "Total MMT Supply",
+      mining_fee: "Mining Fee",
       my_mining: "My Mining",
       pending_rewards: "Pending Rewards",
       claim_button: "Claim All",
@@ -136,14 +203,71 @@ export const translations = {
       my_power: "My Power:",
       l1_referrals: "L1 Referrals:",
       l2_referrals: "L2 Referrals:",
+      people_unit: "People",
       my_referral_link: "My Referral Link (Share with friends):",
+      my_referral_link_sm: "My Referral Link",
       copy: "Copy",
       loading: "Loading DApp Data...",
       alert: {
         claim_success: "Claim Successful!",
         claim_fail: "Claim failed. You may have no rewards to claim.",
-        copy_success: "Referral link copied to clipboard!"
+        copy_success: "Referral link copied to clipboard!",
+        connect_wallet_claim: "Please connect wallet to claim!",
+        connect_wallet_referral: "Please connect wallet first",
+        fetch_team_fail: "Failed to fetch team data"
+      },
+      rules: {
+        title: "Mining Rules",
+        li1: "Each user earns linearly and can claim rewards at any time.",
+        li2: "Each user requires 0.01 tBNB to activate the miner.",
+        li3: "Referral Bonus: 0.004 tBNB + 1 Power for L1 referral; 0.002 tBNB for L2 referral.",
+        li4: "Referral bonuses are executed automatically by the contract, no audit required.",
+        li5: "This system currently only supports BNB Testnet. Mainnet is in development."
       }
+    },
+    nodes: {
+      title_buy: "Node Purchase",
+      title_reward: "Team Rewards",
+      buy_button: "Purchase Node (Soon)",
+      connect_wallet_button: "Please Connect Wallet",
+      team_button: "View My Team",
+      team_modal_title: "Team Summary",
+      team_loading: "Loading...",
+      team_l1: "Direct Referrals (L1):",
+      team_l2: "Indirect Referrals (L2):",
+      team_total: "Total Team (L1+L2):",
+      n1_title: "Common Node",
+      n1_b1: "DAO governance voting rights",
+      n1_b2: "Junior status in Bit Town",
+      n1_b3: "10% transaction fee dividend",
+      n1_b4: "1π Angel-I NFT",
+      n2_title: "Intermediate Node",
+      n2_b1: "DAO governance voting rights",
+      n2_b2: "Senior status in Bit Town",
+      n2_b3: "20% transaction fee dividend",
+      n2_b4: "1π Angel-II NFT",
+      n3_title: "Advanced Node",
+      n3_b1: "DAO governance voting rights",
+      n3_b2: "Senior status in Bit Town",
+      n3_b3: "30% transaction fee dividend",
+      n3_b4: "1π Angel-II NFT & 1π Angel-III NFT",
+      n4_title: "Genesis Node",
+      n4_b1: "DAO governance voting rights",
+      n4_b2: "Genesis status in Bit Town",
+      n4_b3: "50% transaction fee dividend",
+      n4_b4: "1π Angel-II NFT & 1π Angel-III NFT",
+      r1_title: "Common Node Reward",
+      r1_req: "Team size of 100",
+      r1_desc: "Receive 1 'Common Node' automatically",
+      r2_title: "Intermediate Node Reward",
+      r2_req: "Team size of 500",
+      r2_desc: "Receive 1 'Intermediate Node' automatically",
+      r3_title: "Advanced Node Reward",
+      r3_req: "Team size of 1,200",
+      r3_desc: "Receive 1 'Advanced Node' automatically",
+      r4_title: "Genesis Node Reward",
+      r4_req: "Team size of 2,400",
+      r4_desc: "Receive 1 'Genesis Node' automatically"
     },
     swap: {
       title: "Token Swap",
@@ -175,3 +299,39 @@ export const translations = {
     }
   }
 };
+
+// --- (占位符) ---
+// (我们让其他 5 种语言暂时也显示英文)
+translations['zh-TW'] = translations['en'];
+translations['ko'] = translations['en'];
+translations['ja'] = translations['en'];
+translations['fr'] = translations['en'];
+translations['de'] = translations['en'];
+
+
+// --- (这是我们导出的“钩子”) ---
+// t('key.subkey')
+// t('key.subkey', { fee: 0.01 })
+export const getTranslations = (lang) => {
+  const langKey = lang.startsWith('zh') ? 'zh-CN' : 'en'; // 简化：只支持中/英
+  
+  // (我们返回一个函数，而不是对象)
+  return (key, values) => {
+    let str = translations[langKey];
+    try {
+      key.split('.').forEach(k => {
+        str = str[k];
+      });
+      if (values) {
+        return interpolate(str, values);
+      }
+      return str;
+    } catch (e) {
+      // 如果翻译key找不到，就返回key本身，方便调试
+      return key;
+    }
+  };
+};
+
+// (这个是老的，我们可以不用了)
+// export default translations;

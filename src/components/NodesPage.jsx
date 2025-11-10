@@ -86,7 +86,7 @@ export default function NodesPage() {
       price: 500, 
       benefits: [
         "参与DAO治理决策的投票权",
-        "获得生态链游的高级身份",
+        "获得生态链游的中级身份",
         "20%交易手续费分红",
         "增加500点算力",
       ],
@@ -108,7 +108,7 @@ export default function NodesPage() {
       price: 2400, 
       benefits: [
         "参与DAO治理决策的投票权",
-        "获得生态链游的高级身份",
+        "获得生态链游的创世身份",
         "50%交易手续费分红",
         "增加2400点算力",
       ],

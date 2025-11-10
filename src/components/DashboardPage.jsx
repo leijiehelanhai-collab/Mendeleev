@@ -1,12 +1,14 @@
 // src/components/DashboardPage.jsx
-// (全新 V3 布局 - 实现了 "image_1928d8.jpg" 风格)
+// (已恢复：纯中文 + 终极 RPC 修复 + V3 布局)
 
 import { useState, useEffect } from 'react';
 import { useWeb3 } from '../contexts/Web3Context';
 import { ethers } from 'ethers';
-import { FaUsers, FaBolt, FaHammer, FaCoins, FaMoneyBillWave } from 'react-icons/fa'; // 导入新图标
+import { FaUsers, FaBolt, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
+// (新) 导入常量，以便创建“只读”合约
+import { DAPP_CONTRACT_ADDRESS, DAPP_CONTRACT_ABI, TOKEN_CONTRACT_ADDRESS, TOKEN_CONTRACT_ABI } from '../constants'; 
 
-// 辅助函数 (保持不变)
+// 辅助函数
 const formatMmt = (amount) => {
   if (!amount) return "0.00";
   return ethers.formatUnits(amount, 18);
@@ -15,11 +17,9 @@ const formatPower = (amount) => {
   if (!amount) return "0";
   return amount.toString();
 };
-
-// 玻璃卡片样式 (保持不变)
 const glassCardStyle = "bg-slate-800/50 backdrop-blur-md border border-cyan-500/30 rounded-lg shadow-xl shadow-cyan-500/10 p-6";
 
-// (新) 顶级数据的小方框组件
+// 辅助组件: 顶部数据的小方框
 const StatsBox = ({ icon: Icon, label, value }) => (
   <div className={glassCardStyle}>
     <div className="flex items-center gap-4">
@@ -32,100 +32,127 @@ const StatsBox = ({ icon: Icon, label, value }) => (
   </div>
 );
 
-// (新) 挖矿规则面板
-const MiningRulesPanel = () => (
-  <div className={glassCardStyle}>
-    <h3 className="text-xl font-bold mb-4">挖矿规则</h3>
-    <ul className="space-y-3 text-gray-300 list-decimal list-outside ml-5">
-      <li>每个用户线性产出，无时无刻都可以领取收益。</li>
-      <li>每个用户需要 0.01 tBNB 才能激活矿机。</li>
-      <li>
-        邀请收益为：邀请一个直接下级返 0.004 tBNB 并增加 1 个算力；
-        邀请一个间接下级返 0.002 tBNB。
-      </li>
-      <li>邀请收益由合约自动执行并即时到账，无需审核。</li>
-      <li>此挖矿系统目前仅支持 BNB 测试网，主网待开发。</li>
-    </ul>
-  </div>
-);
-
-// (新) 挖矿面板 (包含“我的挖矿”)
-const MiningPanel = ({ pendingMmt, onClaim, isLoadingClaim }) => (
-  <div className={glassCardStyle}>
-    <h3 className="text-xl font-bold mb-4">挖矿面板</h3>
-    <div className="flex flex-col justify-between items-center bg-slate-900/70 p-4 rounded-lg mb-4 h-48">
-      <div className="text-sm text-gray-400">待领取收益</div>
-      <div className="text-4xl font-bold text-cyan-300 my-4">
-        {parseFloat(pendingMmt).toFixed(6)} MMT
-      </div>
-      <button 
-        onClick={onClaim}
-        disabled={isLoadingClaim}
-        className={`font-bold py-3 px-8 rounded-lg transition-colors w-full shadow-lg shadow-cyan-500/20
-          ${isLoadingClaim 
-            ? 'bg-gray-600 cursor-not-allowed' 
-            : 'bg-cyan-500 hover:bg-cyan-600 text-white'
-          }`}
-      >
-        {isLoadingClaim ? "领取中..." : "全部领取"}
-      </button>
+// 辅助组件: 挖矿规则面板
+const MiningRulesPanel = () => {
+  return (
+    <div className={glassCardStyle}>
+      <h3 className="text-xl font-bold mb-4">挖矿规则</h3>
+      <ul className="space-y-3 text-gray-300 list-decimal list-outside ml-5">
+        <li>每个用户线性产出，无时无刻都可以领取收益。</li>
+        <li>每个用户需要 0.01 tBNB 才能激活矿机。</li>
+        <li>
+          邀请收益为：邀请一个直接下级返 0.004 tBNB 并增加 1 个算力；
+          邀请一个间接下级返 0.002 tBNB。
+        </li>
+        <li>邀请收益由合约自动执行并即时到账，无需审核。</li>
+        <li>此挖矿系统目前仅支持 BNB 测试网，主网待开发。</li>
+      </ul>
     </div>
-  </div>
-);
+  );
+};
+
+// 辅助组件: 挖矿面板 (包含“我的挖矿”)
+const MiningPanel = ({ pendingMmt, onClaim, isLoadingClaim }) => {
+  return (
+    <div className={glassCardStyle}>
+      <h3 className="text-xl font-bold mb-4">我的挖矿</h3>
+      <div className="flex flex-col justify-between items-center bg-slate-900/70 p-4 rounded-lg mb-4 h-48">
+        <div className="text-sm text-gray-400">待领取收益</div>
+        <div className="text-4xl font-bold text-cyan-300 my-4">
+          {parseFloat(pendingMmt).toFixed(6)} MMT
+        </div>
+        <button 
+          onClick={onClaim}
+          disabled={isLoadingClaim}
+          className={`font-bold py-3 px-8 rounded-lg transition-colors w-full shadow-lg shadow-cyan-500/20
+            ${isLoadingClaim 
+              ? 'bg-gray-600 cursor-not-allowed' 
+              : 'bg-cyan-500 hover:bg-cyan-600 text-white'
+            }`}
+        >
+          {isLoadingClaim ? "领取中..." : "全部领取"}
+        </button>
+      </div>
+    </div>
+  );
+};
 
 
+// --- 主组件 ---
 export default function DashboardPage() {
-  const { userAddress, dappContract, tokenContract } = useWeb3();
-
-  // (状态定义 - 保持不变)
-  const [globalStats, setGlobalStats] = useState({ /* ... */ });
-  const [userStats, setUserStats] = useState({ /* ... */ });
+  const { userAddress, dappContract, provider, tokenContract } = useWeb3();
+  
+  // (已修复) 状态定义 (包含初始值以防止 NaN)
+  const [globalStats, setGlobalStats] = useState({
+    totalMiners: "0",
+    totalMiningPower: "0",
+    totalMmtSupply: "0.00"
+  });
+  const [userStats, setUserStats] = useState({
+    myMiningPower: "0",
+    myL1Referrals: "0",
+    myL2Referrals: "0",
+    myPendingMmt: "0.000"
+  });
   const [isLoadingClaim, setIsLoadingClaim] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
-  // (fetchData, handleClaim, useEffect - 保持不变)
+  // 函数: 获取数据 (使用只读 Provider)
   const fetchData = async () => {
-    if (!dappContract || !tokenContract || !userAddress) return;
+    if (!provider) return; 
     setIsLoadingData(true);
     try {
+      const readOnlyDappContract = new ethers.Contract(DAPP_CONTRACT_ADDRESS, DAPP_CONTRACT_ABI, provider);
+      const readOnlyTokenContract = new ethers.Contract(TOKEN_CONTRACT_ADDRESS, TOKEN_CONTRACT_ABI, provider);
+      
       const globalDataPromise = Promise.all([
-        dappContract.totalMiners(),
-        dappContract.totalMiningPower(),
-        tokenContract.totalSupply()
+        readOnlyDappContract.totalMiners(),
+        readOnlyDappContract.totalMiningPower(),
+        readOnlyTokenContract.totalSupply()
       ]);
-      const userDataPromise = Promise.all([
-        dappContract.users(userAddress),
-        dappContract.getPendingMmt(userAddress)
-      ]);
-      const [globalResults, userResults] = await Promise.all([
-        globalDataPromise,
-        userDataPromise
-      ]);
+
+      const userDataPromise = userAddress 
+        ? Promise.all([
+            readOnlyDappContract.users(userAddress),
+            readOnlyDappContract.getPendingMmt(userAddress)
+          ])
+        : Promise.resolve([null, null]); 
+
+      const [globalResults, userResults] = await Promise.all([ globalDataPromise, userDataPromise ]);
+      
       const [miners, power, supply] = globalResults;
       setGlobalStats({
         totalMiners: miners.toString(),
         totalMiningPower: formatPower(power),
         totalMmtSupply: formatMmt(supply)
       });
+      
       const [userData, pendingMmt] = userResults;
-      setUserStats({
-        myMiningPower: formatPower(userData.miningPower),
-        myL1Referrals: userData.directReferrals.toString(),
-        myL2Referrals: userData.L2Referrals.toString(),
-        myPendingMmt: formatMmt(pendingMmt)
-      });
+      if (userData) {
+        setUserStats({
+          myMiningPower: formatPower(userData.miningPower),
+          myL1Referrals: userData.directReferrals.toString(),
+          myL2Referrals: userData.L2Referrals.toString(),
+          myPendingMmt: formatMmt(pendingMmt)
+        });
+      }
     } catch (error) {
-      console.error("加载数据失败:", error);
+      console.error("加载数据失败 (可能是 RPC 错误):", error);
     } finally {
       setIsLoadingData(false);
     }
   };
-
+  
+  // 函数: 领取收益 (使用可写 Contract)
   const handleClaim = async () => {
-    if (!dappContract) return;
+    if (!dappContract) {
+      alert("请先连接钱包以领取收益！");
+      return;
+    }
+    
     setIsLoadingClaim(true);
     try {
-      const tx = await dappContract.claimMiningRewards();
+      const tx = await dappContract.claimMiningRewards(); 
       await tx.wait(); 
       alert("领取成功!");
       fetchData(); 
@@ -136,34 +163,39 @@ export default function DashboardPage() {
       setIsLoadingClaim(false);
     }
   };
-
+  
+  // 自动化
   useEffect(() => {
-    fetchData();
+    fetchData(); 
     const interval = setInterval(fetchData, 30000); 
     return () => clearInterval(interval); 
-  }, [dappContract, tokenContract, userAddress]); 
-
-  // (Referral Link - 保持不变)
-  const referralLink = `${window.location.origin}?ref=${userAddress}`;
+  }, [provider, userAddress]); 
+  
+  const referralLink = userAddress ? `${window.location.origin}?ref=${userAddress}` : "";
+  
   const copyToClipboard = () => {
+    if (!userAddress) {
+      alert("请先连接钱包");
+      return;
+    }
     navigator.clipboard.writeText(referralLink);
     alert("推荐链接已复制到剪贴板！");
   };
 
-  // (Loading UI - 保持不变)
+  // 加载中的 UI
   if (isLoadingData && globalStats.totalMiners === "0") {
     return <div className="text-center text-cyan-400">正在加载DApp数据...</div>;
   }
 
-  // --- (这是全新的 V3 布局) ---
+  // --- (V3 布局) ---
   return (
     <div className="flex flex-col gap-6">
       
-      {/* 1. 顶部全局数据 (4 个方框) */}
+      {/* 1. 顶部全局数据 */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatsBox 
           icon={FaUsers} 
-          label="总矿工数" 
+          label="全网矿工总数" 
           value={globalStats.totalMiners} 
         />
         <StatsBox 
@@ -183,7 +215,7 @@ export default function DashboardPage() {
         />
       </div>
       
-      {/* 2. 中间主面板 (挖矿 vs 规则) */}
+      {/* 2. 中间主面板 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <MiningPanel 
           pendingMmt={userStats.myPendingMmt}
@@ -193,9 +225,9 @@ export default function DashboardPage() {
         <MiningRulesPanel />
       </div>
 
-      {/* 3. 底部数据 (我的数据 vs 推荐链接) */}
+      {/* 3. 底部数据 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* "我的数据" 面板 */}
+        
         <div className={glassCardStyle}>
           <h3 className="text-xl font-bold mb-4">我的数据</h3>
           <div className="space-y-3">
@@ -214,10 +246,9 @@ export default function DashboardPage() {
           </div>
         </div>
         
-        {/* "推荐链接" 面板 */}
         <div className={glassCardStyle}>
            <label htmlFor="referral" className="block text-xl font-bold mb-4">
-             我的推荐链接
+             我的推荐链接 (分享给朋友):
            </label>
            <div className="flex space-x-2">
               <input
@@ -225,6 +256,7 @@ export default function DashboardPage() {
                 type="text"
                 readOnly
                 value={referralLink}
+                placeholder={!userAddress ? "请先连接钱包" : ""}
                 className="w-full bg-slate-900/70 border border-slate-700 rounded-lg px-3 py-2 text-gray-300 text-sm"
                 onClick={(e) => e.target.select()}
               />

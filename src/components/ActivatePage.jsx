@@ -1,13 +1,11 @@
 // src/components/ActivatePage.jsx
-// (已恢复为“纯中文”版)
-
 import { useState, useEffect } from 'react';
 import { useWeb3 } from '../contexts/Web3Context';
 import { ethers } from 'ethers';
 import { ACTIVATION_FEE_ETH } from '../constants';
 
 export default function ActivatePage() {
-  // 1. (已恢复) 移除了 "isCorrectNetwork", "switchNetwork"
+  // (注意: dappContract 只有在签名后才可用)
   const { dappContract, checkActivationStatus } = useWeb3();
   const [referrer, setReferrer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -21,10 +19,9 @@ export default function ActivatePage() {
   }, []);
 
   const handleActivate = async () => {
-    // 2. (已恢复) 移除了顶部的网络检查
-    
+    // (关键) 必须检查 dappContract (可写) 是否存在
     if (!dappContract) { 
-      alert("合约未加载");
+      alert("请先连接钱包 (Signer 未找到)");
       return;
     }
     if (!ethers.isAddress(referrer)) { 
@@ -52,7 +49,9 @@ export default function ActivatePage() {
   return (
     <div className="text-center p-8 md:p-12 bg-slate-800/50 backdrop-blur-md border border-cyan-500/30 rounded-lg shadow-xl shadow-cyan-500/10 max-w-lg mx-auto">
       <h2 className="text-3xl font-bold mb-4 text-cyan-400">激活你的矿机</h2>
-      <p className="text-gray-300 mb-6">激活需要 {ACTIVATION_FEE_ETH} BNB (不含 Gas)。</p>
+      
+      {/* (已修复) 硬编码为 tBNB */}
+      <p className="text-gray-300 mb-6">激活需要 {ACTIVATION_FEE_ETH} tBNB (不含 Gas)。</p>
       
       <div className="mb-4">
         <label htmlFor="referrer" className="block text-left text-sm font-medium text-gray-300 mb-2">
@@ -77,7 +76,7 @@ export default function ActivatePage() {
             : 'bg-cyan-500 hover:bg-cyan-600 text-white'
           }`}
       >
-        {isLoading ? "激活中..." : `支付 ${ACTIVATION_FEE_ETH} BNB 激活`}
+        {isLoading ? "激活中..." : `支付 ${ACTIVATION_FEE_ETH} tBNB 激活`}
       </button>
     </div>
   );

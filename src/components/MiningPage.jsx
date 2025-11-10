@@ -1,6 +1,4 @@
 // src/components/MiningPage.jsx
-// (已恢复为“纯中文”版)
-
 import { useWeb3 } from '../contexts/Web3Context';
 import ActivatePage from './ActivatePage';
 import DashboardPage from './DashboardPage';
@@ -23,27 +21,17 @@ const ConnectPrompt = () => (
   </div>
 );
 
-// (已移除) "WrongNetworkPrompt"
-
-
 export default function MiningPage() {
-  // 1. (已恢复) 移除了 "isCorrectNetwork"
   const { userAddress, isActivated, isLoadingStatus } = useWeb3();
 
-  // 2. (已恢复) 恢复为 4 步渲染逻辑
   if (!userAddress) {
-    return <ConnectPrompt />; // 状态1: 未连接
+    return <ConnectPrompt />;
   }
-  
-  // (已移除) "isCorrectNetwork" 检查
-
   if (isLoadingStatus) {
-    return <LoadingSpinner />; // 状态2: 正在检查...
+    return <LoadingSpinner />;
   }
-  
   if (isActivated) {
-    return <DashboardPage />; // 状态3: 已激活
+    return <DashboardPage />;
   }
-  
-  return <ActivatePage />; // 状态4: 未激活
+  return <ActivatePage />;
 }

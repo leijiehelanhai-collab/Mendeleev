@@ -1,12 +1,9 @@
 // src/components/Header.jsx
-// (已恢复为“纯中文”版)
-
 import { useWeb3 } from '../contexts/Web3Context';
 import { FaWallet } from 'react-icons/fa'; 
 import { IoLanguage } from 'react-icons/io5'; 
 
 export default function Header() {
-  // 1. (已恢复) 移除了 network, isCorrectNetwork, switchNetwork
   const { userAddress, connectWallet, disconnectWallet } = useWeb3();
 
   return (
@@ -17,19 +14,17 @@ export default function Header() {
       <div className="flex items-center gap-3">
         {userAddress ? (
           <>
-            {/* 2. (已恢复) 恢复为静态的网络按钮 (绿色) */}
+            {/* (已修复) 硬编码为 BNB Testnet */}
             <button className="hidden md:flex items-center gap-2 border border-green-500 text-green-400 py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-500/10 transition-colors">
-              Arbitrum One
+              BNB Testnet
             </button>
 
-            {/* 3. 静态语言按钮 */}
             <button 
               className="bg-slate-700/50 border border-slate-600 text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-slate-600/50 transition-colors flex items-center gap-1"
             >
               <IoLanguage /> EN
             </button>
 
-            {/* 4. 断开按钮 */}
             <button 
               onClick={disconnectWallet}
               className="bg-cyan-500 text-black py-2 px-4 rounded-lg text-sm font-mono font-bold hover:bg-cyan-400 transition-colors flex items-center gap-2"

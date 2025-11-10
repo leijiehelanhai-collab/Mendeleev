@@ -1,16 +1,10 @@
 // src/components/WhitepaperPage.jsx
-// (已恢复为 100% 中文版)
-
 import { FaFilePdf } from 'react-icons/fa';
-// 1. (已修复) 移除了 "react-i18next" 的导入
 
 const glassCardStyle = "bg-slate-800/50 backdrop-blur-md border border-cyan-500/30 rounded-lg shadow-xl shadow-cyan-500/10";
 
 export default function WhitepaperPage() {
-  // 2. (已修复) 移除了 const { t }
-
   return (
-    // 3. (已修复) 恢复硬编码的中文
     <div className={`max-w-4xl mx-auto p-8 ${glassCardStyle}`}>
       
       <h2 className="text-3xl font-bold text-cyan-400 mb-6 border-b border-cyan-500/30 pb-4">

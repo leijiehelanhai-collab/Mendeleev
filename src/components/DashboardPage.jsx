@@ -80,7 +80,7 @@ const MiningPanel = ({ pendingMmt, onClaim, isLoadingClaim }) => {
 
 // --- 主组件 ---
 export default function DashboardPage() {
-  const { userAddress, dappContract, provider, tokenContract, lang } = useWeb3(); 
+  const { userAddress, dappContract, provider, tokenContract, lang, showToast } = useWeb3(); 
   const t = getTranslations(lang); 
   
   const [globalStats, setGlobalStats] = useState({
@@ -144,18 +144,18 @@ export default function DashboardPage() {
   
   const handleClaim = async () => {
     if (!dappContract) {
-      alert(t('dashboard.alert.connect_wallet_claim')); 
+      showToast(t('dashboard.alert.connect_wallet_claim')); 
       return;
     }
     setIsLoadingClaim(true);
     try {
       const tx = await dappContract.claimMiningRewards(); 
       await tx.wait(); 
-      alert(t('dashboard.alert.claim_success'));
+      showToast(t('dashboard.alert.claim_success'),'success');
       fetchData(); 
     } catch (error) {
       console.error("领取失败:", error);
-      alert(t('dashboard.alert.claim_fail'));
+      showToast(t('dashboard.alert.claim_fail'),'error');
     } finally {
       setIsLoadingClaim(false);
     }
@@ -171,11 +171,11 @@ export default function DashboardPage() {
   
   const copyToClipboard = () => {
     if (!userAddress) {
-      alert(t('dashboard.alert.connect_wallet_referral')); 
+      showToast(t('dashboard.alert.connect_wallet_referral'),'error'); 
       return;
     }
     navigator.clipboard.writeText(referralLink);
-    alert(t('dashboard.alert.copy_success'));
+    showToast(t('dashboard.alert.copy_success'),'success');
   };
 
   if (isLoadingData && globalStats.totalMiners === "0") {

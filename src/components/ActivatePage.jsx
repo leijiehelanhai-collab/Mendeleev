@@ -6,7 +6,7 @@ import { ACTIVATION_FEE_ETH } from '../constants';
 import { getTranslations } from '../translations'; 
 
 export default function ActivatePage() {
-  const { dappContract, checkActivationStatus, lang } = useWeb3(); 
+  const { dappContract, checkActivationStatus, lang , showToast} = useWeb3(); 
   const t = getTranslations(lang); 
   const [referrer, setReferrer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -21,11 +21,11 @@ export default function ActivatePage() {
 
   const handleActivate = async () => {
     if (!dappContract) {
-      alert("请先连接钱包 (Signer 未找到)");
+      showToast("请先连接钱包 (Signer 未找到)",'error');
       return;
     }
     if (!ethers.isAddress(referrer)) {
-      alert("请输入一个有效的推荐人地址");
+      showToast("请输入一个有效的推荐人地址",'error');
       return;
     }
     
@@ -35,11 +35,11 @@ export default function ActivatePage() {
       const tx = await dappContract.activateMining(referrer, { value: fee });
       await tx.wait();
       
-      alert(t('activate.alert.success')); 
+      showToast(t('activate.alert.success'),'success'); 
       checkActivationStatus(); 
     } catch (error) {
       console.error("激活失败:", error);
-      alert(t('activate.alert.fail')); 
+      showToast(t('activate.alert.fail'),'error'); 
     } finally {
       setIsLoading(false);
     }

@@ -108,7 +108,7 @@ const TeamStatsModal = ({ isOpen, onClose, stats, isLoading }) => {
 
 // --- 主组件 ---
 export default function NodesPage() {
-  const { provider, userAddress, lang } = useWeb3(); 
+  const { provider, userAddress, lang , showToast} = useWeb3(); 
   const t = getTranslations(lang); 
   
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -117,7 +117,7 @@ export default function NodesPage() {
 
   const fetchTeamStats = async () => {
     if (!provider || !userAddress) {
-      alert(t('nodes.connect_wallet_button')); 
+      showToast(t('nodes.connect_wallet_button'),'error'); 
       return;
     }
     setIsLoadingStats(true);
@@ -133,14 +133,14 @@ export default function NodesPage() {
       });
     } catch (error) {
       console.error("获取团队数据失败:", error);
-      alert(t('dashboard.alert.fetch_team_fail')); 
+      showToast(t('dashboard.alert.fetch_team_fail'),'error'); 
     }
     setIsLoadingStats(false);
   };
   
   const openModal = () => {
     if (!userAddress) {
-      alert(t('nodes.connect_wallet_button')); 
+      showToast(t('nodes.connect_wallet_button'),'error'); 
       return;
     }
     setIsModalOpen(true);

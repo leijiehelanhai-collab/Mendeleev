@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import Particles from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim"; // 导入瘦身版
+// import { loadFull } from "tsparticles";
 
 const ParticlesBackground = () => {
   // 1. 初始化 tsparticles 引擎

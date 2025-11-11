@@ -18,7 +18,13 @@ export const Web3Provider = ({ children }) => {
   const [tokenContract, setTokenContract] = useState(null);
   const [isActivated, setIsActivated] = useState(false);
   const [isLoadingStatus, setIsLoadingStatus] = useState(true);
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(() => {
+    try {
+      return localStorage.getItem('lang') || (navigator.language && navigator.language.startsWith('zh') ? 'zh-CN' : 'en');
+    } catch (_) {
+      return 'en';
+    }
+  });
   
   // --- (这是新代码 1) ---
   // 添加 Toast 状态
@@ -38,6 +44,15 @@ export const Web3Provider = ({ children }) => {
     const newLang = lang === 'zh-CN' ? 'en' : 'zh-CN';
     setLang(newLang);
   };
+  const setLanguage = (code) => {
+    setLang(code);
+  };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('lang', lang);
+    } catch (_) {}
+  }, [lang]);
 
   // --- 核心函数 1: 连接钱包 ---
   const connectWallet = async () => {
@@ -122,8 +137,9 @@ export const Web3Provider = ({ children }) => {
     checkActivationStatus,
     
     // (语言)
-    lang,
-    toggleLanguage,
+     lang,
+    toggleLanguage,
+    setLanguage,
     
     // (新) 把“弹窗”添加到公文包
     toast,

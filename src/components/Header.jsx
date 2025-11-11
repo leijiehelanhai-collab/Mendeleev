@@ -1,52 +1,90 @@
 // src/components/Header.jsx
+import { useState } from 'react';
 import { useWeb3 } from '../contexts/Web3Context';
-import { FaWallet } from 'react-icons/fa'; 
-import { IoLanguage } from 'react-icons/io5'; 
+import { FaWallet, FaGlobe } from 'react-icons/fa'; 
+
 import { getTranslations } from '../translations'; // 1. 导入“字典”
 
 export default function Header() {
   // 2. 从“大脑”获取所有东西
-  const { userAddress, connectWallet, disconnectWallet, lang, toggleLanguage } = useWeb3();
+  const { userAddress, connectWallet, disconnectWallet, lang, setLanguage, showToast } = useWeb3();
+
   // 3. 根据当前语言，获取“翻译函数” t
   const t = getTranslations(lang);
 
+  const [showLangModal, setShowLangModal] = useState(false);
+  const chooseLang = (code) => {
+    setLanguage(code);
+    setShowLangModal(false);
+    if (code === 'zh-CN') {
+      showToast('语言已切换为中文','success');
+    } else {
+      showToast('Language switched','success');
+    }
+  };
+
   return (
-    <header className="flex justify-between items-center bg-black/30 backdrop-blur-sm p-4 rounded-lg shadow-lg border-b border-cyan-500/30">
-      <h1 className="text-xl font-bold text-cyan-400">MiningDApp</h1>
-      <div className="flex items-center gap-3">
-        {userAddress ? (
-          <>
-            {/* 4. 使用 t() */}
-            <button className="hidden md:flex items-center gap-2 border border-green-500 text-green-400 py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-500/10 transition-colors">
-              {t('header.network')}
-            </button>
-
-            {/* 5. 使用 toggleLanguage */}
-            <button 
-              onClick={toggleLanguage}
-              className="bg-slate-700/50 border border-slate-600 text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-slate-600/50 transition-colors flex items-center gap-1"
-            >
-              <IoLanguage /> {t('header.lang')}
-            </button>
-
-            <button 
-              onClick={disconnectWallet}
-              className="bg-cyan-500 text-black py-2 px-4 rounded-lg text-sm font-mono font-bold hover:bg-cyan-400 transition-colors flex items-center gap-2"
-              title={t('header.disconnect')}
-            >
-              <FaWallet />
-              {`${userAddress.substring(0, 6)}...${userAddress.substring(userAddress.length - 4)}`}
-            </button>
-          </>
-        ) : (
+    <>
+      <header className="flex justify-between items-center bg-black/30 backdrop-blur-sm p-4 rounded-lg shadow-lg border-b border-cyan-500/30">
+        <h1 className="text-xl font-bold text-cyan-400">MiningDApp</h1>
+        <div className="flex items-center gap-3">
+          {/* 语言按钮（右上角） */}
           <button
-            onClick={connectWallet}
-            className="bg-cyan-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-cyan-600 transition-colors shadow-md shadow-cyan-500/20"
+            onClick={() => setShowLangModal(true)}
+            className="flex items-center gap-2 border border-cyan-500/40 text-cyan-300 py-2 px-3 rounded-lg text-sm font-medium hover:bg-slate-700/50 transition-colors"
+            aria-label="Change language"
+            title={lang === 'zh-CN' ? '选择语言' : 'Select Language'}
           >
-            {t('header.connectWallet')}
+            <FaGlobe />
+            {lang.toUpperCase()}
           </button>
-        )}
-      </div>
-    </header>
+
+          {userAddress ? (
+            <>
+              {/* 4. 使用 t() */}
+              <button className="hidden md:flex items-center gap-2 border border-green-500 text-green-400 py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-500/10 transition-colors">
+                {t('header.network')}
+              </button>
+
+              <button 
+                onClick={disconnectWallet}
+                className="bg-cyan-500 text-black py-2 px-4 rounded-lg text-sm font-mono font-bold hover:bg-cyan-400 transition-colors flex items-center gap-2"
+                title={t('header.disconnect')}
+              >
+                <FaWallet />
+                {`${userAddress.substring(0, 6)}...${userAddress.substring(userAddress.length - 4)}`}
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={connectWallet}
+              className="bg-cyan-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-cyan-600 transition-colors shadow-md shadow-cyan-500/20"
+            >
+              {t('header.connectWallet')}
+            </button>
+          )}
+        </div>
+      </header>
+
+      {showLangModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowLangModal(false)} />
+          <div className="relative z-50 bg-slate-900/90 border border-cyan-500/40 rounded-xl p-6 w-80 shadow-xl shadow-cyan-500/10">
+            <h4 className="text-lg font-bold mb-4 text-center text-cyan-300">{lang === 'zh-CN' ? '选择语言' : 'Select Language'}</h4>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => chooseLang('zh-CN')} className={`py-3 rounded-lg border ${lang === 'zh-CN' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-300' : 'border-slate-700 text-gray-300 hover:border-cyan-500/50'}`}>中文</button>
+              <button onClick={() => chooseLang('en')} className={`py-3 rounded-lg border ${lang === 'en' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-300' : 'border-slate-700 text-gray-300 hover:border-cyan-500/50'}`}>English</button>
+              <button onClick={() => chooseLang('de')} className={`py-3 rounded-lg border ${lang === 'de' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-300' : 'border-slate-700 text-gray-300 hover:border-cyan-500/50'}`}>Deutsch</button>
+              <button onClick={() => chooseLang('es')} className={`py-3 rounded-lg border ${lang === 'es' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-300' : 'border-slate-700 text-gray-300 hover:border-cyan-500/50'}`}>Español</button>
+              <button onClick={() => chooseLang('ja')} className={`py-3 rounded-lg border ${lang === 'ja' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-300' : 'border-slate-700 text-gray-300 hover:border-cyan-500/50'}`}>日本語</button>
+              <button onClick={() => chooseLang('ko')} className={`py-3 rounded-lg border ${lang === 'ko' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-300' : 'border-slate-700 text-gray-300 hover:border-cyan-500/50'}`}>한국어</button>
+            </div>
+            <button onClick={() => setShowLangModal(false)} className="mt-5 w-full py-2 rounded-lg bg-slate-800 border border-slate-700 text-gray-300 hover:bg-slate-700">
+              {lang === 'zh-CN' ? '关闭' : 'Close'}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

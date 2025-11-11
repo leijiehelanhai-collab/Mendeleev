@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useWeb3 } from '../contexts/Web3Context';
 import { ethers } from 'ethers';
 import { FaUsers, FaBolt, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
+
 import { getTranslations } from '../translations'; 
 import { DAPP_CONTRACT_ADDRESS, DAPP_CONTRACT_ABI, TOKEN_CONTRACT_ADDRESS, TOKEN_CONTRACT_ABI } from '../constants'; 
 
@@ -178,6 +179,8 @@ export default function DashboardPage() {
     showToast(t('dashboard.alert.copy_success'),'success');
   };
 
+  
+
   if (isLoadingData && globalStats.totalMiners === "0") {
     return <div className="text-center text-cyan-400">{t('dashboard.loading')}</div>;
   }
@@ -235,6 +238,8 @@ export default function DashboardPage() {
            </div>
         </div>
       </div>
+
+      
     </div>
   );
 }

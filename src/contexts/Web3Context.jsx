@@ -36,7 +36,7 @@ export const Web3Provider = ({ children }) => {
     // 3 秒后自动关闭
     setTimeout(() => {
       setToast({ show: false, message: '', type: 'info' });
-    }, 3000);
+    }, 500);
   };
   // --- (新代码 1 结束) ---
 

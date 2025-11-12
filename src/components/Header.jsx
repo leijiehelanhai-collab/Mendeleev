@@ -45,7 +45,7 @@ export default function Header() {
           {/* 语言按钮（右上角） */}
           <button
             onClick={() => setShowLangModal(true)}
-            className="flex items-center gap-2 border border-cyan-500/40 text-cyan-300 py-2 px-3 rounded-lg text-sm font-medium hover:bg-slate-700/50 transition-colors"
+            className="btn-shine flex items-center gap-2 h-9 md:h-10 px-3 md:px-4 border border-cyan-500/40 text-cyan-300 rounded-lg text-xs md:text-sm font-medium hover:bg-slate-700/50 transition-colors"
             aria-label="Change language"
             title={lang === 'zh-CN' ? '选择语言' : 'Select Language'}
           >
@@ -58,25 +58,26 @@ export default function Header() {
               {/* 4. 使用 t() */}
               <button
                 onClick={() => setShowNetModal(true)}
-                className="hidden md:flex items-center gap-2 border border-green-500 text-green-400 py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-500/10 transition-colors"
+                className="btn-shine flex items-center gap-2 h-9 md:h-10 px-3 md:px-4 border border-green-500 text-green-400 rounded-lg text-xs md:text-sm font-medium hover:bg-green-500/10 transition-colors"
                 title="Switch Network"
               >
-                {network?.name || t('header.network')}
+                {getNetIcon(network)}
+                <span className="hidden sm:inline">{network?.name || t('header.network')}</span>
               </button>
 
               <button 
                 onClick={disconnectWallet}
-                className="bg-cyan-500 text-black py-2 px-4 rounded-lg text-sm font-mono font-bold hover:bg-cyan-400 transition-colors flex items-center gap-2"
+                className="btn-shine bg-cyan-500 text-black h-9 md:h-10 px-3 md:px-4 rounded-lg text-xs md:text-sm font-mono font-bold hover:bg-cyan-400 transition-colors flex items-center gap-2"
                 title={t('header.disconnect')}
               >
-                <FaWallet />
+                <FaWallet className="hidden sm:inline" />
                 {`${userAddress.substring(0, 6)}...${userAddress.substring(userAddress.length - 4)}`}
               </button>
             </>
           ) : (
             <button
               onClick={connectWallet}
-              className="bg-cyan-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-cyan-600 transition-colors shadow-md shadow-cyan-500/20"
+              className="btn-shine bg-cyan-500 text-white font-bold h-9 md:h-10 px-3 md:px-4 rounded-lg text-xs md:text-sm hover:bg-cyan-600 transition-colors shadow-md shadow-cyan-500/20"
             >
               {t('header.connectWallet')}
             </button>
